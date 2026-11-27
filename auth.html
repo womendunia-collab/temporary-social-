@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPORARY | Join & Connect</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#100d18;
+ color:white;
+ min-height:100vh;
+}
+header{
+ padding:20px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #30283b;
+}
+.logo{font-size:27px;font-weight:bold;color:#f04491}
+.logo span{color:white}
+header a{color:#ddd;text-decoration:none}
+main{
+ min-height:85vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:30px 15px;
+}
+.card{
+ width:100%;
+ max-width:450px;
+ background:#1c1727;
+ border:1px solid #393044;
+ border-radius:20px;
+ padding:30px;
+ box-shadow:0 15px 45px #0005;
+}
+h1{text-align:center;font-size:29px;margin-bottom:10px}
+.sub{text-align:center;color:#aaa;margin-bottom:25px}
+.tabs{
+ display:flex;
+ background:#100d18;
+ padding:5px;
+ border-radius:10px;
+ margin-bottom:25px;
+}
+.tabs button{
+ width:50%;
+ padding:12px;
+ border:0;
+ border-radius:8px;
+ background:transparent;
+ color:#aaa;
+ font-size:15px;
+ cursor:pointer;
+}
+.tabs button.active{
+ background:#e83e88;color:white;
+}
+.field{margin-bottom:16px}
+label{display:block;margin-bottom:8px;font-size:14px}
+input,select{
+ width:100%;
+ padding:13px;
+ border:1px solid #484052;
+ border-radius:9px;
+ background:#100d18;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+input:focus,select:focus{border-color:#ed478e}
+.row{display:flex;gap:12px}
+.row .field{width:50%}
+.check{
+ display:flex;
+ gap:10px;
+ align-items:flex-start;
+ color:#bbb;
+ font-size:13px;
+ margin:15px 0;
+}
+.check input{width:auto;margin-top:2px}
+.check a{color:#f36aab}
+.submit{
+ width:100%;
+ padding:15px;
+ background:#e83e88;
+ border:0;
+ border-radius:10px;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.submit:hover{background:#ca286e}
+.forgot{text-align:right;margin:0 0 17px}
+.forgot a,.switch a{color:#f36aab;text-decoration:none}
+.switch{text-align:center;color:#aaa;margin-top:20px}
+#message{
+ margin-top:15px;
+ text-align:center;
+ color:#7be2a5;
+ font-size:14px;
+ line-height:1.5;
+}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#888;
+ font-size:12px;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">TEMPORARY<span>.</span></div>
+ <a href="index.html">Home</a>
+</header>
+
+<main>
+<div class="card">
+
+<h1 id="heading">Join TEMPORARY</h1>
+<p class="sub" id="subtitle">Meet people. Make connections.</p>
+
+<div class="tabs">
+ <button id="loginTab" onclick="showLogin()">Login</button>
+ <button id="signupTab" class="active" onclick="showSignup()">Sign Up</button>
+</div>
+
+<form id="signupForm">
+
+<div class="field">
+<label>Full Name</label>
+<input type="text" placeholder="Enter your name" required>
+</div>
+
+<div class="field">
+<label>Email Address</label>
+<input type="email" placeholder="Enter your email" required>
+</div>
+
+<div class="row">
+<div class="field">
+<label>Date of Birth</label>
+<input type="date" id="dob" required>
+</div>
+<div class="field">
+<label>Gender</label>
+<select required>
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+</div>
+
+<div class="field">
+<label>Password</label>
+<input type="password" minlength="8"
+placeholder="Minimum 8 characters" required>
+</div>
+
+<label class="check">
+<input type="checkbox" required>
+<span>I confirm that I am 18 years or older and agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</span>
+</label>
+
+<button class="submit" type="submit">Create Account</button>
+</form>
+
+<form id="loginForm" class="hidden">
+<div class="field">
+<label>Email Address</label>
+<input type="email" placeholder="Enter your email" required>
+</div>
+
+<div class="field">
+<label>Password</label>
+<input type="password" placeholder="Enter password" required>
+</div>
+
+<p class="forgot"><a href="#" onclick="alert('Password recovery will be available after backend setup.')">Forgot Password?</a></p>
+
+<button class="submit" type="submit">Login</button>
+</form>
+
+<p class="switch" id="switchText">
+Already have an account?
+<a href="#" onclick="showLogin()">Login</a>
+</p>
+
+<div id="message"></div>
+
+</div>
+</main>
+
+<footer>
+© 2026 TEMPORARY. All rights reserved.
+</footer>
+
+<script>
+const signup=document.getElementById("signupForm");
+const login=document.getElementById("loginForm");
+
+function showLogin(){
+ signup.classList.add("hidden");
+ login.classList.remove("hidden");
+ document.getElementById("heading").textContent="Welcome Back";
+ document.getElementById("subtitle").textContent="Login to your account";
+ document.getElementById("loginTab").classList.add("active");
+ document.getElementById("signupTab").classList.remove("active");
+ document.getElementById("switchText").innerHTML=
+ 'New here? <a href="#" onclick="showSignup()">Create Account</a>';
+ document.getElementById("message").textContent="";
+}
+
+function showSignup(){
+ login.classList.add("hidden");
+ signup.classList.remove("hidden");
+ document.getElementById("heading").textContent="Join TEMPORARY";
+ document.getElementById("subtitle").textContent="Meet people. Make connections.";
+ document.getElementById("signupTab").classList.add("active");
+ document.getElementById("loginTab").classList.remove("active");
+ document.getElementById("switchText").innerHTML=
+ 'Already have an account? <a href="#" onclick="showLogin()">Login</a>';
+ document.getElementById("message").textContent="";
+}
+
+signup.addEventListener("submit",function(e){
+ e.preventDefault();
+ const birth=new Date(document.getElementById("dob").value);
+ const today=new Date();
+ let age=today.getFullYear()-birth.getFullYear();
+ const month=today.getMonth()-birth.getMonth();
+ if(month<0||(month===0&&today.getDate()<birth.getDate()))age--;
+ if(!document.getElementById("dob").value||age<18){
+ document.getElementById("message").textContent=
+ "You must be at least 18 years old.";
+ return;
+ }
+ document.getElementById("message").textContent=
+ "Frontend demo complete! Secure account registration will be activated after backend setup.";
+});
+
+login.addEventListener("submit",function(e){
+ e.preventDefault();
+ document.getElementById("message").textContent=
+ "Login system will be activated after backend setup.";
+});
+</script>
+
+</body>
+</html>
