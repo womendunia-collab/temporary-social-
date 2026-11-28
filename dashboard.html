@@ -5,23 +5,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TEMPORARY - My Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff7fb;color:#291c2b;font-family:Arial,sans-serif}
-header{background:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e5ec}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e5ec}
 .brand{font-size:23px;font-weight:900;color:#c52c78}
 button{border:0;border-radius:10px;padding:12px 18px;background:#c52c78;color:white;font-weight:bold;cursor:pointer}
-main{max-width:750px;margin:35px auto;padding:0 16px}
-.welcome{background:linear-gradient(120deg,#35172f,#a83b79);color:white;padding:28px;border-radius:20px}
-.welcome p{color:#f8eaf2}
-.panel{background:white;margin-top:20px;padding:24px;border-radius:18px;border:1px solid #f0e5ec}
-.info{padding:14px 0;border-bottom:1px solid #f0e5ec}
-.info:last-child{border:0}
+main{max-width:750px;margin:28px auto;padding:0 16px}
+.welcome{background:linear-gradient(120deg,#35172f,#a83b79);color:white;padding:26px;border-radius:20px}
+.welcome p{color:#f8eaf2;line-height:1.5}
+.panel{background:white;margin-top:20px;padding:22px;border-radius:18px;border:1px solid #f0e5ec}
+h2{margin-top:0}
+.info{padding:13px 0;border-bottom:1px solid #f0e5ec}
 .label{font-size:12px;color:#817482}
 .value{font-size:16px;font-weight:bold;margin-top:5px;overflow-wrap:anywhere}
-#status{color:#c52c78;text-align:center;padding:15px}
+input,textarea{width:100%;padding:13px;border:1px solid #eadce6;border-radius:10px;font-size:15px;margin-top:7px;font-family:Arial}
+textarea{min-height:95px;resize:vertical}
+.field{margin:16px 0}
+.field label{font-size:13px;font-weight:bold}
+.hint{font-size:12px;color:#817482;line-height:1.5;margin-top:6px}
+.save{width:100%;margin-top:12px;padding:15px}
+#status{color:#c52c78;text-align:center;padding:14px;line-height:1.5}
+.small-note{font-size:12px;color:#817482;margin-top:14px;line-height:1.5}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -30,9 +39,10 @@ main{max-width:750px;margin:35px auto;padding:0 16px}
 </header>
 
 <main>
+
   <section class="welcome">
     <h1>My Dashboard</h1>
-    <p>Welcome to your TEMPORARY community!</p>
+    <p>Welcome to your TEMPORARY community! Build your profile and let people know more about you.</p>
   </section>
 
   <div id="status">Loading your profile...</div>
@@ -42,17 +52,27 @@ main{max-width:750px;margin:35px auto;padding:0 16px}
 
     <div class="info">
       <div class="label">Display Name</div>
-      <div class="value" id="name"></div>
+      <div class="value" id="showName"></div>
     </div>
 
     <div class="info">
       <div class="label">Email Address</div>
-      <div class="value" id="email"></div>
+      <div class="value" id="showEmail"></div>
     </div>
 
     <div class="info">
       <div class="label">City</div>
-      <div class="value" id="city"></div>
+      <div class="value" id="showCity"></div>
+    </div>
+
+    <div class="info">
+      <div class="label">About Me</div>
+      <div class="value" id="showBio">Not added yet</div>
+    </div>
+
+    <div class="info">
+      <div class="label">My Interests</div>
+      <div class="value" id="showInterests">Not added yet</div>
     </div>
 
     <div class="info">
@@ -60,19 +80,60 @@ main{max-width:750px;margin:35px auto;padding:0 16px}
       <div class="value">Registered Member</div>
     </div>
   </section>
+
+  <section class="panel" id="editPanel" style="display:none">
+    <h2>Edit My Profile</h2>
+    <p class="hint">Update your information and save your changes.</p>
+
+    <form id="editForm">
+
+      <div class="field">
+        <label for="editName">Display Name</label>
+        <input id="editName" maxlength="40" required placeholder="Enter your name">
+      </div>
+
+      <div class="field">
+        <label for="editCity">City</label>
+        <input id="editCity" maxlength="60" required placeholder="Enter your city">
+      </div>
+
+      <div class="field">
+        <label for="editBio">About Me</label>
+        <textarea id="editBio" maxlength="300" placeholder="Write something about yourself..."></textarea>
+        <div class="hint">Maximum 300 characters.</div>
+      </div>
+
+      <div class="field">
+        <label for="editInterests">My Interests</label>
+        <input id="editInterests" maxlength="200" placeholder="Travel, Music, Movies, Food">
+        <div class="hint">Separate interests with commas.</div>
+      </div>
+
+      <button class="save" id="saveBtn" type="submit">Save Profile</button>
+    </form>
+
+    <div class="small-note">
+      Your email address cannot be changed from this page.
+    </div>
+  </section>
+
 </main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
   getAuth,
   onAuthStateChanged,
-  signOut
+  signOut,
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import {
   getFirestore,
   doc,
-  getDoc
+  getDoc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -91,7 +152,29 @@ const db = getFirestore(app);
 
 const status = document.getElementById("status");
 const profile = document.getElementById("profile");
+const editPanel = document.getElementById("editPanel");
 const logoutBtn = document.getElementById("logoutBtn");
+const editForm = document.getElementById("editForm");
+const saveBtn = document.getElementById("saveBtn");
+
+let currentUser = null;
+
+function showValue(id, value) {
+  document.getElementById(id).textContent = value || "Not added yet";
+}
+
+function displayProfile(data, user) {
+  showValue("showName", data.displayName || user.displayName || "Member");
+  showValue("showEmail", user.email);
+  showValue("showCity", data.city);
+  showValue("showBio", data.bio);
+
+  const interests = Array.isArray(data.interests)
+    ? data.interests.join(", ")
+    : "";
+
+  showValue("showInterests", interests);
+}
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
@@ -99,29 +182,91 @@ onAuthStateChanged(auth, async user => {
     return;
   }
 
+  currentUser = user;
   logoutBtn.style.display = "block";
   status.textContent = "Loading your profile...";
 
   try {
     const snapshot = await getDoc(doc(db, "users", user.uid));
-
     const data = snapshot.exists() ? snapshot.data() : {};
 
-    document.getElementById("name").textContent =
-      data.displayName || user.displayName || "Member";
+    document.getElementById("editName").value =
+      data.displayName || user.displayName || "";
 
-    document.getElementById("email").textContent =
-      user.email || "Not available";
+    document.getElementById("editCity").value =
+      data.city || "";
 
-    document.getElementById("city").textContent =
-      data.city || "Not added yet";
+    document.getElementById("editBio").value =
+      data.bio || "";
+
+    document.getElementById("editInterests").value =
+      Array.isArray(data.interests) ? data.interests.join(", ") : "";
+
+    displayProfile(data, user);
 
     profile.style.display = "block";
+    editPanel.style.display = "block";
     status.textContent = "";
+
   } catch (error) {
-    status.textContent = "Could not load profile. Please try again.";
     console.error(error);
+    status.textContent = "Could not load profile. Please try again.";
   }
+});
+
+editForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const name = document.getElementById("editName").value.trim();
+  const city = document.getElementById("editCity").value.trim();
+  const bio = document.getElementById("editBio").value.trim();
+
+  const interests = document.getElementById("editInterests")
+    .value.split(",")
+    .map(item => item.trim())
+    .filter(item => item.length > 0);
+
+  if (!name || !city) {
+    status.textContent = "Please enter your name and city.";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving...";
+  status.textContent = "Saving your profile...";
+
+  try {
+    await updateProfile(currentUser, {
+      displayName: name
+    });
+
+    await setDoc(doc(db, "users", currentUser.uid), {
+      uid: currentUser.uid,
+      displayName: name,
+      email: currentUser.email,
+      city: city,
+      bio: bio,
+      interests: interests
+    }, { merge: true });
+
+    displayProfile({
+      displayName: name,
+      city: city,
+      bio: bio,
+      interests: interests
+    }, currentUser);
+
+    status.textContent = "Profile updated successfully!";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Could not save profile: " + error.message;
+  }
+
+  saveBtn.disabled = false;
+  saveBtn.textContent = "Save Profile";
 });
 
 logoutBtn.addEventListener("click", async () => {
@@ -133,5 +278,6 @@ logoutBtn.addEventListener("click", async () => {
   }
 });
 </script>
+
 </body>
 </html>
