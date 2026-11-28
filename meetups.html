@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meetups — TEMPORARY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#faf8fc;color:#292332}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:900;color:#9146c7;text-decoration:none}
+nav{display:flex;gap:18px;font-size:13px}
+nav a{text-decoration:none;color:#51485a}
+.container{max-width:1050px;margin:35px auto;padding:15px}
+.heading{text-align:center;margin-bottom:30px}
+.heading h1{font-size:35px;margin-bottom:10px}
+.heading h1 span{color:#9146c7}
+.heading p{color:#77717e;line-height:1.6}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.panel{background:white;border:1px solid #eee7f2;border-radius:16px;padding:23px}
+.panel h2{font-size:20px;margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
+input,textarea{width:100%;padding:12px;border:1px solid #e5dce9;border-radius:9px;font-size:14px;outline:none;font-family:Arial}
+textarea{resize:vertical;min-height:90px}
+input:focus,textarea:focus{border-color:#9146c7}
+button{width:100%;border:0;padding:14px;border-radius:25px;background:#9146c7;color:white;font-weight:bold;margin-top:20px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.status{text-align:center;color:#77717e;padding:25px 10px;line-height:1.6}
+.events{display:grid;gap:15px}
+.event{background:white;border:1px solid #eee7f2;border-radius:15px;padding:22px}
+.event h3{font-size:19px;margin-bottom:9px}
+.event p{font-size:14px;color:#77717e;line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
+.event-date{color:#9146c7;font-size:13px;font-weight:bold}
+.event-location{font-size:13px;color:#555;margin-top:10px}
+.event-footer{font-size:12px;color:#999;margin-top:15px;border-top:1px solid #eee;padding-top:12px}
+footer{text-align:center;padding:30px;color:#999;font-size:12px}
+@media(max-width:750px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.layout{grid-template-columns:1fr}.heading h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html" class="logo">TEMPORARY</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="discover.html">Discover</a>
+<a href="dashboard.html">Dashboard</a>
+</nav>
+</header>
+
+<main class="container">
+<div class="heading">
+<h1>Explore <span>Meetups</span></h1>
+<p>Discover public gatherings and connect with people in real life.</p>
+</div>
+
+<div class="layout">
+
+<section class="panel">
+<h2>Create a Meetup</h2>
+
+<form id="meetupForm">
+
+<label for="title">Meetup Name</label>
+<input id="title" maxlength="80" required placeholder="Example: Weekend Coffee Meetup">
+
+<label for="city">City</label>
+<input id="city" maxlength="60" required placeholder="Enter city">
+
+<label for="venue">Public Venue</label>
+<input id="venue" maxlength="120" required placeholder="Example: Public cafe or park">
+
+<label for="date">Date</label>
+<input id="date" type="date" required>
+
+<label for="time">Time</label>
+<input id="time" type="time" required>
+
+<label for="description">Description</label>
+<textarea id="description" maxlength="1000" required placeholder="Tell people about your meetup..."></textarea>
+
+<button type="submit" id="createBtn">Create Public Meetup</button>
+</form>
+
+<p id="formStatus" class="status"></p>
+</section>
+
+<section>
+<h2 style="margin-bottom:18px">Upcoming Meetups</h2>
+<div id="events" class="events">
+<div class="status">Loading meetups...</div>
+</div>
+</section>
+
+</div>
+</main>
+
+<footer>© 2026 TEMPORARY. Meet safely. Respect everyone.</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,orderBy,serverTimestamp,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+authDomain:"temporary-4ae77.firebaseapp.com",
+projectId:"temporary-4ae77",
+storageBucket:"temporary-4ae77.firebasestorage.app",
+messagingSenderId:"282287759233",
+appId:"1:282287759233:web:69b33532d84b4dd5a99280",
+measurementId:"G-R1D9E20QHP"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+
+const form=document.getElementById("meetupForm");
+const formStatus=document.getElementById("formStatus");
+const eventsBox=document.getElementById("events");
+const createBtn=document.getElementById("createBtn");
+const dateInput=document.getElementById("date");
+
+let currentUser=null;
+
+dateInput.min=new Date().toLocaleDateString("en-CA");
+
+function element(tag,text,className){
+const node=document.createElement(tag);
+node.textContent=text;
+if(className)node.className=className;
+return node;
+}
+
+async function loadMeetups(){
+eventsBox.replaceChildren(element("div","Loading meetups...","status"));
+
+try{
+const q=query(
+collection(db,"meetups"),
+where("isPublic","==",true),
+orderBy("date","asc"),
+limit(50)
+);
+
+const snap=await getDocs(q);
+eventsBox.replaceChildren();
+
+if(snap.empty){
+eventsBox.appendChild(element("div","No public meetups yet. Create the first meetup!","status"));
+return;
+}
+
+snap.forEach(item=>{
+const data=item.data();
+const card=element("article","","event");
+
+card.appendChild(element("h3",data.title||"Community Meetup"));
+card.appendChild(element("div",data.date+" · "+(data.time||""),"event-date"));
+card.appendChild(element("div","📍 "+(data.venue||"Public venue")+", "+(data.city||""),"event-location"));
+card.appendChild(element("p",data.description||""));
+card.appendChild(element("div","Public community meetup","event-footer"));
+
+eventsBox.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+eventsBox.replaceChildren(element("div","Unable to load meetups. Please try again later.","status"));
+}
+}
+
+onAuthStateChanged(auth,user=>{
+currentUser=user;
+});
+
+form.addEventListener("submit",async event=>{
+event.preventDefault();
+
+if(!currentUser){
+alert("Please login before creating a meetup.");
+location.href="auth.html";
+return;
+}
+
+const title=document.getElementById("title").value.trim();
+const city=document.getElementById("city").value.trim();
+const venue=document.getElementById("venue").value.trim();
+const date=document.getElementById("date").value;
+const time=document.getElementById("time").value;
+const description=document.getElementById("description").value.trim();
+
+if(!title||!city||!venue||!date||!time||!description)return;
+
+if(date<new Date().toLocaleDateString("en-CA")){
+formStatus.textContent="Please select a future date.";
+return;
+}
+
+createBtn.disabled=true;
+formStatus.textContent="Creating meetup...";
+
+try{
+await addDoc(collection(db,"meetups"),{
+title,
+city,
+venue,
+date,
+time,
+description,
+hostUid:currentUser.uid,
+isPublic:true,
+createdAt:serverTimestamp()
+});
+
+form.reset();
+dateInput.min=new Date().toLocaleDateString("en-CA");
+formStatus.textContent="Meetup created successfully!";
+await loadMeetups();
+
+}catch(error){
+console.error(error);
+formStatus.textContent="Could not create meetup. Please try again.";
+
+}finally{
+createBtn.disabled=false;
+}
+});
+
+loadMeetups();
+</script>
+
+</body>
+</html>
