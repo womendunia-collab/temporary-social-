@@ -3,125 +3,185 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEMPORARY - My Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPORARY - Dashboard</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff7fb;color:#291c2b;font-family:Arial,sans-serif}
-header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e5ec}
-.brand{font-size:23px;font-weight:900;color:#c52c78}
-button{border:0;border-radius:10px;padding:12px 18px;background:#c52c78;color:white;font-weight:bold;cursor:pointer}
-main{max-width:750px;margin:28px auto;padding:0 16px}
-.welcome{background:linear-gradient(120deg,#35172f,#a83b79);color:white;padding:26px;border-radius:20px}
-.welcome p{color:#f8eaf2;line-height:1.5}
-.panel{background:white;margin-top:20px;padding:22px;border-radius:18px;border:1px solid #f0e5ec}
-h2{margin-top:0}
-.info{padding:13px 0;border-bottom:1px solid #f0e5ec}
-.label{font-size:12px;color:#817482}
-.value{font-size:16px;font-weight:bold;margin-top:5px;overflow-wrap:anywhere}
-input,textarea{width:100%;padding:13px;border:1px solid #eadce6;border-radius:10px;font-size:15px;margin-top:7px;font-family:Arial}
-textarea{min-height:95px;resize:vertical}
-.field{margin:16px 0}
-.field label{font-size:13px;font-weight:bold}
-.hint{font-size:12px;color:#817482;line-height:1.5;margin-top:6px}
-.save{width:100%;margin-top:12px;padding:15px}
-#status{color:#c52c78;text-align:center;padding:14px;line-height:1.5}
-.small-note{font-size:12px;color:#817482;margin-top:14px;line-height:1.5}
+body{margin:0;font-family:Arial,sans-serif;background:#fff7fc;color:#302431}
+header{background:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:800;color:#b52d7c}
+button,a{cursor:pointer}
+button{border:0}
+.logout{background:#bd2c80;color:white;padding:13px 20px;border-radius:12px;font-size:15px}
+.container{max-width:1050px;margin:auto;padding:24px 18px 60px}
+.hero{background:linear-gradient(120deg,#35112f,#a32e83);color:white;padding:35px 28px;border-radius:25px;margin-bottom:25px}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{line-height:1.6;color:#f5ddec;margin:0}
+.section-title{font-size:23px;margin:30px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:white;border:1px solid #eee1eb;border-radius:19px;padding:20px;margin-bottom:16px}
+.menu-card{display:block;text-decoration:none;color:#302431;transition:.2s}
+.menu-card:active{transform:scale(.98)}
+.menu-icon{font-size:28px;margin-bottom:12px}
+.menu-card h3{margin:0 0 8px;font-size:18px}
+.menu-card p{margin:0;color:#777;line-height:1.45;font-size:14px}
+.profile-line{padding:13px 0;border-bottom:1px solid #eee}
+.profile-line:last-child{border:0}
+.profile-label{color:#888;font-size:14px;margin-bottom:6px}
+.profile-value{font-size:17px;overflow-wrap:anywhere}
+label{display:block;font-weight:600;margin:18px 0 8px}
+input,textarea{width:100%;padding:15px;border:1px solid #ddd;border-radius:13px;font-size:16px;font-family:inherit;background:white;color:#302431}
+textarea{min-height:110px;resize:vertical}
+.check-row{display:flex;align-items:center;gap:10px;font-weight:normal;line-height:1.4}
+.check-row input{width:20px;height:20px}
+.save{background:#bd2c80;color:white;padding:16px;border-radius:12px;width:100%;font-size:17px;font-weight:600;margin-top:20px}
+.status{margin-top:14px;font-size:14px;color:#24834c;line-height:1.5}
+.small{font-size:13px;color:#888;line-height:1.5}
+.pill{display:inline-block;background:#f9e8f2;color:#a82b75;padding:7px 12px;border-radius:20px;font-size:13px}
+.link{color:#b52d7c;font-weight:600;text-decoration:none}
+.disabled{opacity:.65}
+footer{text-align:center;color:#888;padding:25px;font-size:13px}
+@media(max-width:600px){
+ .container{padding:18px 14px 45px}
+ .hero{padding:28px 22px}
+ .hero h1{font-size:28px}
+ .grid{gap:10px}
+ .card{padding:17px}
+ .menu-card h3{font-size:16px}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="brand">✦ TEMPORARY</div>
-  <button id="logoutBtn" style="display:none">Logout</button>
+  <div class="logo">✦ TEMPORARY</div>
+  <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
-<main>
+<main class="container">
 
-  <section class="welcome">
-    <h1>My Dashboard</h1>
-    <p>Welcome to your TEMPORARY community! Build your profile and let people know more about you.</p>
+  <section class="hero">
+    <h1 id="welcome">My Dashboard</h1>
+    <p>Welcome to your TEMPORARY community! Discover people, build connections and find friendly public events in your city.</p>
   </section>
 
-  <div id="status">Loading your profile...</div>
+  <h2 class="section-title">Your Community</h2>
 
-  <section class="panel" id="profile" style="display:none">
-    <h2>My Profile</h2>
+  <div class="grid">
+    <a class="card menu-card" href="discover.html">
+      <div class="menu-icon">🔎</div>
+      <h3>Discover People</h3>
+      <p>Find new people and explore public profiles.</p>
+    </a>
 
-    <div class="info">
-      <div class="label">Display Name</div>
-      <div class="value" id="showName"></div>
+    <a class="card menu-card" href="meetups.html">
+      <div class="menu-icon">📍</div>
+      <h3>Explore Meetups</h3>
+      <p>Discover and create friendly public events.</p>
+    </a>
+
+    <div class="card menu-card disabled">
+      <div class="menu-icon">🤝</div>
+      <h3>Connection Requests</h3>
+      <p>Request management is coming soon.</p>
+      <span class="pill">Coming soon</span>
     </div>
 
-    <div class="info">
-      <div class="label">Email Address</div>
-      <div class="value" id="showEmail"></div>
+    <div class="card menu-card disabled">
+      <div class="menu-icon">💬</div>
+      <h3>Messages</h3>
+      <p>Private messaging is temporarily locked while security is completed.</p>
+      <span class="pill">Security setup pending</span>
     </div>
+  </div>
 
-    <div class="info">
-      <div class="label">City</div>
-      <div class="value" id="showCity"></div>
-    </div>
+  <h2 class="section-title">My Profile</h2>
 
-    <div class="info">
-      <div class="label">About Me</div>
-      <div class="value" id="showBio">Not added yet</div>
+  <section class="card">
+    <div class="profile-line">
+      <div class="profile-label">Display Name</div>
+      <div class="profile-value" id="showName">Loading...</div>
     </div>
-
-    <div class="info">
-      <div class="label">My Interests</div>
-      <div class="value" id="showInterests">Not added yet</div>
+    <div class="profile-line">
+      <div class="profile-label">Email Address</div>
+      <div class="profile-value" id="showEmail">Loading...</div>
     </div>
-
-    <div class="info">
-      <div class="label">Account Status</div>
-      <div class="value">Registered Member</div>
+    <div class="profile-line">
+      <div class="profile-label">City</div>
+      <div class="profile-value" id="showCity">Not added</div>
     </div>
+    <div class="profile-line">
+      <div class="profile-label">About Me</div>
+      <div class="profile-value" id="showBio">Not added</div>
+    </div>
+    <div class="profile-line">
+      <div class="profile-label">My Interests</div>
+      <div class="profile-value" id="showInterests">Not added</div>
+    </div>
+    <div class="profile-line">
+      <div class="profile-label">Profile Visibility</div>
+      <div class="profile-value" id="showVisibility">Private</div>
+    </div>
+    <p id="publicLinkArea"></p>
   </section>
 
-  <section class="panel" id="editPanel" style="display:none">
-    <h2>Edit My Profile</h2>
-    <p class="hint">Update your information and save your changes.</p>
+  <h2 class="section-title">Edit My Profile</h2>
 
-    <form id="editForm">
+  <section class="card">
+    <p class="small">Keep your profile genuine and respectful. Do not share private contact details publicly.</p>
 
-      <div class="field">
-        <label for="editName">Display Name</label>
-        <input id="editName" maxlength="40" required placeholder="Enter your name">
-      </div>
+    <label for="displayName">Display Name</label>
+    <input id="displayName" maxlength="50" placeholder="Your name">
 
-      <div class="field">
-        <label for="editCity">City</label>
-        <input id="editCity" maxlength="60" required placeholder="Enter your city">
-      </div>
+    <label for="city">City</label>
+    <input id="city" maxlength="80" placeholder="Your city">
 
-      <div class="field">
-        <label for="editBio">About Me</label>
-        <textarea id="editBio" maxlength="300" placeholder="Write something about yourself..."></textarea>
-        <div class="hint">Maximum 300 characters.</div>
-      </div>
+    <label for="bio">About Me</label>
+    <textarea id="bio" maxlength="300" placeholder="Write something about yourself"></textarea>
+    <p class="small">Maximum 300 characters.</p>
 
-      <div class="field">
-        <label for="editInterests">My Interests</label>
-        <input id="editInterests" maxlength="200" placeholder="Travel, Music, Movies, Food">
-        <div class="hint">Separate interests with commas.</div>
-      </div>
+    <label for="interests">My Interests</label>
+    <input id="interests" maxlength="200" placeholder="Travel, Music, Food">
+    <p class="small">Separate interests with commas.</p>
 
-      <button class="save" id="saveBtn" type="submit">Save Profile</button>
-    </form>
+    <label class="check-row">
+      <input type="checkbox" id="isPublic">
+      Make my profile public so other members can discover it.
+    </label>
 
-    <div class="small-note">
-      Your email address cannot be changed from this page.
-    </div>
+    <button class="save" id="saveBtn">Save Profile</button>
+    <div class="status" id="message"></div>
+    <p class="small">Your email address cannot be changed from this page.</p>
   </section>
+
+  <h2 class="section-title">Account & Safety</h2>
+
+  <div class="grid">
+    <a class="card menu-card" href="settings.html">
+      <div class="menu-icon">⚙️</div>
+      <h3>Settings & Safety</h3>
+      <p>Privacy tips, account information and community guidelines.</p>
+    </a>
+
+    <a class="card menu-card" href="profile.html">
+      <div class="menu-icon">👤</div>
+      <h3>View a Profile</h3>
+      <p>Open a member profile using its public profile link.</p>
+    </a>
+  </div>
+
+  <p class="small">TEMPORARY is an 18+ social community. Be respectful, protect your personal information and meet people safely in public places.</p>
 
 </main>
 
+<footer>
+  © 2026 TEMPORARY · Real people. Real connections.
+</footer>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
 import {
   getAuth,
   onAuthStateChanged,
@@ -133,7 +193,8 @@ import {
   getFirestore,
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -150,131 +211,158 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const status = document.getElementById("status");
-const profile = document.getElementById("profile");
-const editPanel = document.getElementById("editPanel");
-const logoutBtn = document.getElementById("logoutBtn");
-const editForm = document.getElementById("editForm");
-const saveBtn = document.getElementById("saveBtn");
-
 let currentUser = null;
 
-function showValue(id, value) {
-  document.getElementById(id).textContent = value || "Not added yet";
+const $ = id => document.getElementById(id);
+
+function showMessage(text, isError=false) {
+  $("message").textContent = text;
+  $("message").style.color = isError ? "#c62828" : "#24834c";
 }
 
 function displayProfile(data, user) {
-  showValue("showName", data.displayName || user.displayName || "Member");
-  showValue("showEmail", user.email);
-  showValue("showCity", data.city);
-  showValue("showBio", data.bio);
+  const name = data.displayName || user.displayName || "Member";
+  const city = data.city || "";
+  const bio = data.bio || "";
+  const interests = Array.isArray(data.interests) ? data.interests : [];
+  const isPublic = data.isPublic === true;
 
-  const interests = Array.isArray(data.interests)
-    ? data.interests.join(", ")
-    : "";
+  $("welcome").textContent = "Welcome, " + name;
+  $("showName").textContent = name;
+  $("showEmail").textContent = user.email || "Not available";
+  $("showCity").textContent = city || "Not added";
+  $("showBio").textContent = bio || "Not added";
+  $("showInterests").textContent = interests.join(", ") || "Not added";
+  $("showVisibility").textContent = isPublic ? "Public" : "Private";
 
-  showValue("showInterests", interests);
+  $("displayName").value = name;
+  $("city").value = city;
+  $("bio").value = bio;
+  $("interests").value = interests.join(", ");
+  $("isPublic").checked = isPublic;
+
+  $("publicLinkArea").innerHTML = "";
+
+  if (isPublic) {
+    const link = document.createElement("a");
+    link.className = "link";
+    link.href = "profile.html?uid=" + encodeURIComponent(user.uid);
+    link.textContent = "View My Public Profile →";
+    $("publicLinkArea").appendChild(link);
+  }
 }
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
-    location.replace("auth.html");
+    window.location.href = "auth.html";
     return;
   }
 
   currentUser = user;
-  logoutBtn.style.display = "block";
-  status.textContent = "Loading your profile...";
+  $("showEmail").textContent = user.email || "";
 
   try {
-    const snapshot = await getDoc(doc(db, "users", user.uid));
-    const data = snapshot.exists() ? snapshot.data() : {};
+    const userRef = doc(db, "users", user.uid);
+    const profileRef = doc(db, "publicProfiles", user.uid);
 
-    document.getElementById("editName").value =
-      data.displayName || user.displayName || "";
+    const [privateSnap, publicSnap] = await Promise.all([
+      getDoc(userRef),
+      getDoc(profileRef)
+    ]);
 
-    document.getElementById("editCity").value =
-      data.city || "";
+    const privateData = privateSnap.exists() ? privateSnap.data() : {};
+    const publicData = publicSnap.exists() ? publicSnap.data() : {};
 
-    document.getElementById("editBio").value =
-      data.bio || "";
-
-    document.getElementById("editInterests").value =
-      Array.isArray(data.interests) ? data.interests.join(", ") : "";
+    const data = {
+      displayName: publicData.displayName || privateData.displayName || user.displayName || "",
+      city: publicData.city || privateData.city || "",
+      bio: publicData.bio || "",
+      interests: publicData.interests || [],
+      isPublic: publicData.isPublic === true
+    };
 
     displayProfile(data, user);
 
-    profile.style.display = "block";
-    editPanel.style.display = "block";
-    status.textContent = "";
-
   } catch (error) {
     console.error(error);
-    status.textContent = "Could not load profile. Please try again.";
+    showMessage("Could not load profile. Please refresh and try again.", true);
   }
 });
 
-editForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
+$("saveBtn").addEventListener("click", async () => {
   if (!currentUser) return;
 
-  const name = document.getElementById("editName").value.trim();
-  const city = document.getElementById("editCity").value.trim();
-  const bio = document.getElementById("editBio").value.trim();
-
-  const interests = document.getElementById("editInterests")
-    .value.split(",")
+  const displayName = $("displayName").value.trim();
+  const city = $("city").value.trim();
+  const bio = $("bio").value.trim();
+  const interests = $("interests").value
+    .split(",")
     .map(item => item.trim())
-    .filter(item => item.length > 0);
+    .filter(Boolean);
+  const isPublic = $("isPublic").checked;
 
-  if (!name || !city) {
-    status.textContent = "Please enter your name and city.";
+  if (!displayName || !city) {
+    showMessage("Please enter your name and city.", true);
     return;
   }
 
-  saveBtn.disabled = true;
-  saveBtn.textContent = "Saving...";
-  status.textContent = "Saving your profile...";
+  if (bio.length > 300 || interests.length > 15) {
+    showMessage("Please shorten your bio or reduce the number of interests.", true);
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  $("saveBtn").textContent = "Saving...";
 
   try {
-    await updateProfile(currentUser, {
-      displayName: name
-    });
+    await updateProfile(currentUser, { displayName });
 
     await setDoc(doc(db, "users", currentUser.uid), {
       uid: currentUser.uid,
-      displayName: name,
-      email: currentUser.email,
-      city: city,
-      bio: bio,
-      interests: interests
+      displayName,
+      email: currentUser.email || "",
+      city,
+      bio,
+      interests,
+      isPublic,
+      updatedAt: serverTimestamp()
     }, { merge: true });
 
+    await setDoc(doc(db, "publicProfiles", currentUser.uid), {
+      uid: currentUser.uid,
+      displayName,
+      city,
+      bio,
+      interests,
+      isPublic,
+      updatedAt: serverTimestamp()
+    });
+
     displayProfile({
-      displayName: name,
-      city: city,
-      bio: bio,
-      interests: interests
+      displayName,
+      city,
+      bio,
+      interests,
+      isPublic
     }, currentUser);
 
-    status.textContent = "Profile updated successfully!";
+    showMessage("Your profile has been saved successfully!");
 
   } catch (error) {
     console.error(error);
-    status.textContent = "Could not save profile: " + error.message;
+    showMessage("Save failed: " + error.message, true);
+  } finally {
+    $("saveBtn").disabled = false;
+    $("saveBtn").textContent = "Save Profile";
   }
-
-  saveBtn.disabled = false;
-  saveBtn.textContent = "Save Profile";
 });
 
-logoutBtn.addEventListener("click", async () => {
+$("logoutBtn").addEventListener("click", async () => {
   try {
     await signOut(auth);
-    location.replace("auth.html");
+    window.location.href = "index.html";
   } catch (error) {
-    status.textContent = "Logout failed. Please try again.";
+    alert("Logout failed. Please try again.");
   }
 });
 </script>
