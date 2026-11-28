@@ -35,7 +35,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .event-location{font-size:13px;color:#555;margin-top:10px}
 .event-footer{font-size:12px;color:#999;margin-top:15px;border-top:1px solid #eee;padding-top:12px}
 footer{text-align:center;padding:30px;color:#999;font-size:12px}
-@media(max-width:750px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.layout{grid-template-columns:1fr}.heading h1{font-size:30px}}
+@media(max-width:750px){
+header{padding:15px 5%}
+nav{gap:10px;font-size:11px}
+.layout{grid-template-columns:1fr}
+.heading h1{font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -56,12 +61,10 @@ footer{text-align:center;padding:30px;color:#999;font-size:12px}
 </div>
 
 <div class="layout">
-
 <section class="panel">
 <h2>Create a Meetup</h2>
 
 <form id="meetupForm">
-
 <label for="title">Meetup Name</label>
 <input id="title" maxlength="80" required placeholder="Example: Weekend Coffee Meetup">
 
@@ -92,7 +95,6 @@ footer{text-align:center;padding:30px;color:#999;font-size:12px}
 <div class="status">Loading meetups...</div>
 </div>
 </section>
-
 </div>
 </main>
 
@@ -100,8 +102,22 @@ footer{text-align:center;padding:30px;color:#999;font-size:12px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getFirestore,collection,addDoc,getDocs,query,where,orderBy,serverTimestamp,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+getDocs,
+query,
+where,
+serverTimestamp,
+limit
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+getAuth,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
@@ -141,34 +157,62 @@ try{
 const q=query(
 collection(db,"meetups"),
 where("isPublic","==",true),
-orderBy("date","asc"),
 limit(50)
 );
 
 const snap=await getDocs(q);
+
 eventsBox.replaceChildren();
 
 if(snap.empty){
-eventsBox.appendChild(element("div","No public meetups yet. Create the first meetup!","status"));
+eventsBox.appendChild(
+element("div","No public meetups yet. Create the first meetup!","status")
+);
 return;
 }
 
-snap.forEach(item=>{
-const data=item.data();
+// Sort dates in the browser instead of requiring a composite index
+const meetups=snap.docs.map(item=>({
+id:item.id,
+...item.data()
+}));
+
+meetups.sort((a,b)=>
+String(a.date||"").localeCompare(String(b.date||""))
+);
+
+meetups.forEach(data=>{
 const card=element("article","","event");
 
-card.appendChild(element("h3",data.title||"Community Meetup"));
-card.appendChild(element("div",data.date+" · "+(data.time||""),"event-date"));
-card.appendChild(element("div","📍 "+(data.venue||"Public venue")+", "+(data.city||""),"event-location"));
-card.appendChild(element("p",data.description||""));
-card.appendChild(element("div","Public community meetup","event-footer"));
+card.appendChild(
+element("h3",data.title||"Community Meetup")
+);
+
+card.appendChild(
+element("div",(data.date||"Date not added")+" · "+(data.time||""),"event-date")
+);
+
+card.appendChild(
+element("div","📍 "+(data.venue||"Public venue")+", "+(data.city||""),"event-location")
+);
+
+card.appendChild(
+element("p",data.description||"")
+);
+
+card.appendChild(
+element("div","Public community meetup","event-footer")
+);
 
 eventsBox.appendChild(card);
 });
 
 }catch(error){
-console.error(error);
-eventsBox.replaceChildren(element("div","Unable to load meetups. Please try again later.","status"));
+console.error("Meetup loading error:",error);
+
+eventsBox.replaceChildren(
+element("div","Unable to load meetups. Please try again later.","status")
+);
 }
 }
 
@@ -217,12 +261,14 @@ createdAt:serverTimestamp()
 
 form.reset();
 dateInput.min=new Date().toLocaleDateString("en-CA");
+
 formStatus.textContent="Meetup created successfully!";
+
 await loadMeetups();
 
 }catch(error){
 console.error(error);
-formStatus.textContent="Could not create meetup. Please try again.";
+formStatus.textContent="Could not create meetup: "+error.message;
 
 }finally{
 createBtn.disabled=false;
