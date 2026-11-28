@@ -175,7 +175,7 @@ $("signupForm").addEventListener("submit", async e => {
     await updateProfile(result.user, { displayName: name });
     await saveProfile(result.user, { displayName: name, city });
     showMessage("Account created successfully! Welcome to TEMPORARY.");
-    setTimeout(() => location.href = "index.html", 1200);
+    setTimeout(() => location.href = "dashboard.html", 1200);
   } catch (error) {
     showMessage(error.message, true);
   }
@@ -191,7 +191,7 @@ $("loginForm").addEventListener("submit", async e => {
       $("loginPassword").value
     );
     showMessage("Login successful!");
-    setTimeout(() => location.href = "index.html", 1000);
+    setTimeout(() => location.href = "dashboard.html", 1000);
   } catch (error) {
     showMessage(error.message, true);
   }
@@ -218,7 +218,7 @@ $("googleBtn").onclick = async () => {
     }
 
     showMessage("Google login successful!");
-    setTimeout(() => location.href = "index.html", 1000);
+    setTimeout(() => location.href = "dashboard.html", 1000);
   } catch (error) {
     showMessage(error.message, true);
   }
