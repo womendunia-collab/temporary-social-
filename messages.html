@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages — TEMPORARY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#faf8fc;color:#292332}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:900;color:#9146c7;text-decoration:none}
+nav{display:flex;gap:18px;font-size:13px}
+nav a{text-decoration:none;color:#51485a}
+.container{max-width:950px;margin:35px auto;padding:15px}
+h1{font-size:30px;margin-bottom:8px}
+.subtitle{color:#77717e;margin-bottom:25px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;min-height:520px}
+.panel{background:white;border:1px solid #eee7f2;border-radius:15px;overflow:hidden}
+.panel-title{padding:18px;font-weight:bold;border-bottom:1px solid #eee7f2}
+#conversationList{padding:15px}
+.conversation{padding:14px;border-radius:10px;background:#f7f1fb;margin-bottom:10px;cursor:pointer}
+.conversation:hover,.conversation.active{background:#eee1f8}
+.conversation strong{display:block;margin-bottom:6px}
+.conversation small{color:#77717e}
+.chat{display:flex;flex-direction:column;min-height:520px}
+.chat-header{padding:18px;border-bottom:1px solid #eee7f2;font-weight:bold}
+#messages{padding:20px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:78%;padding:12px 15px;border-radius:14px;background:#f1eaf6;align-self:flex-start;overflow-wrap:anywhere;line-height:1.5}
+.bubble.mine{background:#9146c7;color:white;align-self:flex-end}
+.time{font-size:10px;opacity:.7;margin-top:5px}
+.composer{display:flex;gap:10px;padding:15px;border-top:1px solid #eee7f2}
+.composer input{flex:1;min-width:0;padding:13px;border:1px solid #e5dce9;border-radius:25px;outline:none}
+button{border:0;background:#9146c7;color:white;padding:13px 20px;border-radius:25px;font-weight:bold;cursor:pointer}
+.status{padding:20px;color:#77717e;text-align:center;line-height:1.6}
+footer{text-align:center;padding:25px;color:#999;font-size:12px}
+@media(max-width:650px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.layout{grid-template-columns:1fr}.chat{min-height:450px}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html" class="logo">TEMPORARY</a>
+<nav>
+<a href="dashboard.html">Dashboard</a>
+<a href="discover.html">Discover</a>
+<a href="meetups.html">Meetups</a>
+</nav>
+</header>
+
+<main class="container">
+<h1>Messages</h1>
+<p class="subtitle">Your conversations and connections.</p>
+
+<div class="layout">
+
+<section class="panel">
+<div class="panel-title">Conversations</div>
+<div id="conversationList">
+<div class="status">Loading conversations...</div>
+</div>
+</section>
+
+<section class="panel chat">
+<div class="chat-header" id="chatTitle">Select a conversation</div>
+
+<div id="messages">
+<div class="status">Choose a conversation to view messages.</div>
+</div>
+
+<form class="composer" id="messageForm">
+<input id="messageInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" disabled>
+<button type="submit" id="sendButton" disabled>Send</button>
+</form>
+</section>
+
+</div>
+</main>
+
+<footer>© 2026 TEMPORARY. Connect respectfully.</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,query,where,getDocs,doc,getDoc,addDoc,serverTimestamp,onSnapshot,orderBy,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+authDomain:"temporary-4ae77.firebaseapp.com",
+projectId:"temporary-4ae77",
+storageBucket:"temporary-4ae77.firebasestorage.app",
+messagingSenderId:"282287759233",
+appId:"1:282287759233:web:69b33532d84b4dd5a99280",
+measurementId:"G-R1D9E20QHP"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const list=document.getElementById("conversationList");
+const messages=document.getElementById("messages");
+const title=document.getElementById("chatTitle");
+const input=document.getElementById("messageInput");
+const sendButton=document.getElementById("sendButton");
+
+let currentUser=null;
+let activeConversation=null;
+let unsubscribeMessages=null;
+
+function el(tag,className,text){
+const node=document.createElement(tag);
+if(className)node.className=className;
+if(text!==undefined)node.textContent=text;
+return node;
+}
+
+function showError(text){
+list.replaceChildren(el("div","status",text));
+}
+
+async function loadConversations(){
+list.replaceChildren(el("div","status","Loading..."));
+
+try{
+const q=query(
+collection(db,"connectionRequests"),
+where("status","==","accepted"),
+limit(100)
+);
+
+const snap=await getDocs(q);
+const connections=[];
+
+for(const item of snap.docs){
+const data=item.data();
+let otherUid=null;
+
+if(data.fromUid===currentUser.uid)otherUid=data.toUid;
+else if(data.toUid===currentUser.uid)otherUid=data.fromUid;
+
+if(!otherUid)continue;
+
+const profileSnap=await getDoc(doc(db,"publicProfiles",otherUid));
+if(!profileSnap.exists() || profileSnap.data().isPublic!==true)continue;
+
+connections.push({
+uid:otherUid,
+name:profileSnap.data().displayName||"TEMPORARY Member"
+});
+}
+
+list.replaceChildren();
+
+if(!connections.length){
+list.appendChild(el("div","status","No accepted connections yet. Discover people and connect first."));
+return;
+}
+
+connections.forEach(person=>{
+const item=el("div","conversation");
+item.appendChild(el("strong","",person.name));
+item.appendChild(el("small","","Open conversation"));
+
+item.addEventListener("click",()=>openConversation(person));
+list.appendChild(item);
+});
+
+}catch(error){
+console.error(error);
+showError("Could not load connections. Please try again.");
+}
+}
+
+function openConversation(person){
+activeConversation=person;
+
+if(unsubscribeMessages){
+unsubscribeMessages();
+unsubscribeMessages=null;
+}
+
+title.textContent=person.name;
+messages.replaceChildren(el("div","status","Loading messages..."));
+input.disabled=false;
+sendButton.disabled=false;
+
+const ids=[currentUser.uid,person.uid].sort();
+const conversationId=ids.join("_");
+
+const q=query(
+collection(db,"conversations",conversationId,"messages"),
+orderBy("createdAt","asc"),
+limit(100)
+);
+
+unsubscribeMessages=onSnapshot(q,snapshot=>{
+messages.replaceChildren();
+
+if(snapshot.empty){
+messages.appendChild(el("div","status","Start your conversation with a friendly hello!"));
+return;
+}
+
+snapshot.forEach(messageDoc=>{
+const data=messageDoc.data();
+const mine=data.senderUid===currentUser.uid;
+const bubble=el("div","bubble"+(mine?" mine":""));
+bubble.appendChild(el("div","",data.text||""));
+messages.appendChild(bubble);
+});
+
+messages.scrollTop=messages.scrollHeight;
+
+},error=>{
+console.error(error);
+messages.replaceChildren(el("div","status","Unable to load messages."));
+});
+}
+
+document.getElementById("messageForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const text=input.value.trim();
+
+if(!text || !activeConversation || !currentUser)return;
+
+sendButton.disabled=true;
+
+try{
+const ids=[currentUser.uid,activeConversation.uid].sort();
+const conversationId=ids.join("_");
+
+await addDoc(
+collection(db,"conversations",conversationId,"messages"),
+{
+senderUid:currentUser.uid,
+receiverUid:activeConversation.uid,
+text:text,
+createdAt:serverTimestamp()
+}
+);
+
+input.value="";
+
+}catch(error){
+console.error(error);
+alert("Message could not be sent.");
+}finally{
+sendButton.disabled=false;
+}
+});
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+location.href="auth.html";
+return;
+}
+
+currentUser=user;
+await loadConversations();
+});
+
+</script>
+</body>
+</html>
