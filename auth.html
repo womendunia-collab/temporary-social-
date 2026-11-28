@@ -4,261 +4,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TEMPORARY | Join & Connect</title>
-
+<title>TEMPORARY - Login & Signup</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
- font-family:Arial,sans-serif;
- background:#100d18;
- color:white;
- min-height:100vh;
-}
-header{
- padding:20px 7%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid #30283b;
-}
-.logo{font-size:27px;font-weight:bold;color:#f04491}
-.logo span{color:white}
-header a{color:#ddd;text-decoration:none}
-main{
- min-height:85vh;
- display:flex;
- justify-content:center;
- align-items:center;
- padding:30px 15px;
-}
-.card{
- width:100%;
- max-width:450px;
- background:#1c1727;
- border:1px solid #393044;
- border-radius:20px;
- padding:30px;
- box-shadow:0 15px 45px #0005;
-}
-h1{text-align:center;font-size:29px;margin-bottom:10px}
-.sub{text-align:center;color:#aaa;margin-bottom:25px}
-.tabs{
- display:flex;
- background:#100d18;
- padding:5px;
- border-radius:10px;
- margin-bottom:25px;
-}
-.tabs button{
- width:50%;
- padding:12px;
- border:0;
- border-radius:8px;
- background:transparent;
- color:#aaa;
- font-size:15px;
- cursor:pointer;
-}
-.tabs button.active{
- background:#e83e88;color:white;
-}
-.field{margin-bottom:16px}
-label{display:block;margin-bottom:8px;font-size:14px}
-input,select{
- width:100%;
- padding:13px;
- border:1px solid #484052;
- border-radius:9px;
- background:#100d18;
- color:white;
- font-size:15px;
- outline:none;
-}
-input:focus,select:focus{border-color:#ed478e}
-.row{display:flex;gap:12px}
-.row .field{width:50%}
-.check{
- display:flex;
- gap:10px;
- align-items:flex-start;
- color:#bbb;
- font-size:13px;
- margin:15px 0;
-}
-.check input{width:auto;margin-top:2px}
-.check a{color:#f36aab}
-.submit{
- width:100%;
- padding:15px;
- background:#e83e88;
- border:0;
- border-radius:10px;
- color:white;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-.submit:hover{background:#ca286e}
-.forgot{text-align:right;margin:0 0 17px}
-.forgot a,.switch a{color:#f36aab;text-decoration:none}
-.switch{text-align:center;color:#aaa;margin-top:20px}
-#message{
- margin-top:15px;
- text-align:center;
- color:#7be2a5;
- font-size:14px;
- line-height:1.5;
-}
-footer{
- text-align:center;
- padding:20px;
- color:#888;
- font-size:12px;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff7fb;color:#291c2b;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:18px}
+.card{width:100%;max-width:430px;background:white;padding:28px;border-radius:22px;box-shadow:0 8px 35px #4b17401a}
+.brand{text-align:center;color:#c52c78;font-size:27px;font-weight:900;margin-bottom:8px}
+.subtitle{text-align:center;color:#817482;font-size:14px;margin-bottom:22px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{flex:1;padding:12px;border:1px solid #eedbe7;border-radius:10px;background:white;color:#6b5365;font-weight:bold}
+.tabs button.active{background:#c52c78;color:white;border-color:#c52c78}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #eadce6;border-radius:10px;font-size:15px}
+.action{width:100%;padding:14px;border:0;border-radius:10px;background:#c52c78;color:white;font-size:15px;font-weight:bold;margin-top:17px}
+.google{background:white;color:#403344;border:1px solid #e6d9e3}
+.note{text-align:center;color:#827783;font-size:12px;line-height:1.5;margin-top:18px}
+#message{text-align:center;font-size:13px;margin-top:14px;line-height:1.5}
 .hidden{display:none}
+a{color:#c52c78}
 </style>
 </head>
-
 <body>
-
-<header>
- <div class="logo">TEMPORARY<span>.</span></div>
- <a href="index.html">Home</a>
-</header>
-
-<main>
 <div class="card">
+  <div class="brand">✦ TEMPORARY</div>
+  <div class="subtitle">Real people. Real connections.</div>
 
-<h1 id="heading">Join TEMPORARY</h1>
-<p class="sub" id="subtitle">Meet people. Make connections.</p>
+  <div class="tabs">
+    <button id="loginTab" class="active" type="button">Login</button>
+    <button id="signupTab" type="button">Join Free</button>
+  </div>
 
-<div class="tabs">
- <button id="loginTab" onclick="showLogin()">Login</button>
- <button id="signupTab" class="active" onclick="showSignup()">Sign Up</button>
+  <form id="signupForm" class="hidden">
+    <label>Display Name</label>
+    <input id="name" required maxlength="40" placeholder="Your name">
+
+    <label>Email</label>
+    <input id="signupEmail" type="email" required placeholder="you@example.com">
+
+    <label>Password</label>
+    <input id="signupPassword" type="password" required minlength="8" placeholder="At least 8 characters">
+
+    <label>Date of Birth</label>
+    <input id="dob" type="date" required>
+
+    <label>City</label>
+    <input id="city" required placeholder="Your city">
+
+    <label>
+      <input id="agree" type="checkbox" required style="width:auto">
+      I confirm I am 18 or older and agree to the community guidelines.
+    </label>
+
+    <button class="action" type="submit">Create Account</button>
+  </form>
+
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="loginEmail" type="email" required placeholder="you@example.com">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" required placeholder="Your password">
+    <button class="action" type="submit">Login</button>
+  </form>
+
+  <button id="googleBtn" class="action google" type="button">Continue with Google</button>
+
+  <div id="message" role="status"></div>
+  <div class="note">18+ only. Keep your password private. Never share it with anyone.</div>
+  <div class="note"><a href="index.html">← Back to Home</a></div>
 </div>
 
-<form id="signupForm">
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-<div class="field">
-<label>Full Name</label>
-<input type="text" placeholder="Enter your name" required>
-</div>
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  updateProfile,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-<div class="field">
-<label>Email Address</label>
-<input type="email" placeholder="Enter your email" required>
-</div>
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-<div class="row">
-<div class="field">
-<label>Date of Birth</label>
-<input type="date" id="dob" required>
-</div>
-<div class="field">
-<label>Gender</label>
-<select required>
-<option value="">Select</option>
-<option>Male</option>
-<option>Female</option>
-<option>Other</option>
-</select>
-</div>
-</div>
+const firebaseConfig = {
+  apiKey: "AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+  authDomain: "temporary-4ae77.firebaseapp.com",
+  projectId: "temporary-4ae77",
+  storageBucket: "temporary-4ae77.firebasestorage.app",
+  messagingSenderId: "282287759233",
+  appId: "1:282287759233:web:69b33532d84b4dd5a99280",
+  measurementId: "G-R1D9E20QHP"
+};
 
-<div class="field">
-<label>Password</label>
-<input type="password" minlength="8"
-placeholder="Minimum 8 characters" required>
-</div>
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
 
-<label class="check">
-<input type="checkbox" required>
-<span>I confirm that I am 18 years or older and agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</span>
-</label>
+const $ = id => document.getElementById(id);
+const msg = $("message");
 
-<button class="submit" type="submit">Create Account</button>
-</form>
-
-<form id="loginForm" class="hidden">
-<div class="field">
-<label>Email Address</label>
-<input type="email" placeholder="Enter your email" required>
-</div>
-
-<div class="field">
-<label>Password</label>
-<input type="password" placeholder="Enter password" required>
-</div>
-
-<p class="forgot"><a href="#" onclick="alert('Password recovery will be available after backend setup.')">Forgot Password?</a></p>
-
-<button class="submit" type="submit">Login</button>
-</form>
-
-<p class="switch" id="switchText">
-Already have an account?
-<a href="#" onclick="showLogin()">Login</a>
-</p>
-
-<div id="message"></div>
-
-</div>
-</main>
-
-<footer>
-© 2026 TEMPORARY. All rights reserved.
-</footer>
-
-<script>
-const signup=document.getElementById("signupForm");
-const login=document.getElementById("loginForm");
-
-function showLogin(){
- signup.classList.add("hidden");
- login.classList.remove("hidden");
- document.getElementById("heading").textContent="Welcome Back";
- document.getElementById("subtitle").textContent="Login to your account";
- document.getElementById("loginTab").classList.add("active");
- document.getElementById("signupTab").classList.remove("active");
- document.getElementById("switchText").innerHTML=
- 'New here? <a href="#" onclick="showSignup()">Create Account</a>';
- document.getElementById("message").textContent="";
+function showMessage(text, error=false) {
+  msg.textContent = text;
+  msg.style.color = error ? "#c52c45" : "#25834b";
 }
 
-function showSignup(){
- login.classList.add("hidden");
- signup.classList.remove("hidden");
- document.getElementById("heading").textContent="Join TEMPORARY";
- document.getElementById("subtitle").textContent="Meet people. Make connections.";
- document.getElementById("signupTab").classList.add("active");
- document.getElementById("loginTab").classList.remove("active");
- document.getElementById("switchText").innerHTML=
- 'Already have an account? <a href="#" onclick="showLogin()">Login</a>';
- document.getElementById("message").textContent="";
+function showTab(tab) {
+  const signup = tab === "signup";
+  $("signupForm").classList.toggle("hidden", !signup);
+  $("loginForm").classList.toggle("hidden", signup);
+  $("signupTab").classList.toggle("active", signup);
+  $("loginTab").classList.toggle("active", !signup);
+  showMessage("");
 }
 
-signup.addEventListener("submit",function(e){
- e.preventDefault();
- const birth=new Date(document.getElementById("dob").value);
- const today=new Date();
- let age=today.getFullYear()-birth.getFullYear();
- const month=today.getMonth()-birth.getMonth();
- if(month<0||(month===0&&today.getDate()<birth.getDate()))age--;
- if(!document.getElementById("dob").value||age<18){
- document.getElementById("message").textContent=
- "You must be at least 18 years old.";
- return;
- }
- document.getElementById("message").textContent=
- "Frontend demo complete! Secure account registration will be activated after backend setup.";
+$("loginTab").onclick = () => showTab("login");
+$("signupTab").onclick = () => showTab("signup");
+
+function isAdult(dateString) {
+  const dob = new Date(dateString + "T00:00:00");
+  if (isNaN(dob.getTime()) || dob >= new Date()) return false;
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const beforeBirthday =
+    today.getMonth() < dob.getMonth() ||
+    (today.getMonth() === dob.getMonth() &&
+     today.getDate() < dob.getDate());
+  if (beforeBirthday) age--;
+  return age >= 18;
+}
+
+async function saveProfile(user, profile) {
+  await setDoc(doc(db, "users", user.uid), {
+    uid: user.uid,
+    displayName: profile.displayName || user.displayName || "Member",
+    email: user.email,
+    city: profile.city || "",
+    ageVerified: true,
+    createdAt: serverTimestamp()
+  }, { merge: true });
+}
+
+$("signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  showMessage("Creating your account...");
+
+  const name = $("name").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
+  const dob = $("dob").value;
+  const city = $("city").value.trim();
+
+  if (!isAdult(dob)) {
+    showMessage("TEMPORARY is only for people aged 18 or older.", true);
+    return;
+  }
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, { displayName: name });
+    await saveProfile(result.user, { displayName: name, city });
+    showMessage("Account created successfully! Welcome to TEMPORARY.");
+    setTimeout(() => location.href = "index.html", 1200);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
 });
 
-login.addEventListener("submit",function(e){
- e.preventDefault();
- document.getElementById("message").textContent=
- "Login system will be activated after backend setup.";
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  showMessage("Logging in...");
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
+    );
+    showMessage("Login successful!");
+    setTimeout(() => location.href = "index.html", 1000);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
+
+$("googleBtn").onclick = async () => {
+  try {
+    showMessage("Opening Google sign-in...");
+    const result = await signInWithPopup(auth, provider);
+    const ref = doc(db, "users", result.user.uid);
+    const existing = await getDoc(ref);
+
+    if (!existing.exists() || existing.data().ageVerified !== true) {
+      const dob = prompt("Enter your date of birth (YYYY-MM-DD) to confirm you are 18 or older.");
+      if (!dob || !isAdult(dob)) {
+        await signOut(auth);
+        showMessage("You must be 18 or older to join TEMPORARY.", true);
+        return;
+      }
+      await saveProfile(result.user, {
+        displayName: result.user.displayName || "Member",
+        city: ""
+      });
+    }
+
+    showMessage("Google login successful!");
+    setTimeout(() => location.href = "index.html", 1000);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    console.log("Signed in:", user.uid);
+  }
 });
 </script>
-
 </body>
 </html>
