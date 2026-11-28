@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — TEMPORARY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f8f6fa;color:#292332}
+header{background:#241b2c;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;color:#d6a5f3}
+nav{display:flex;gap:18px;font-size:13px}
+nav a{color:white;text-decoration:none}
+.container{max-width:1150px;margin:35px auto;padding:15px}
+.heading{margin-bottom:25px}
+.heading h1{font-size:30px;margin-bottom:8px}
+.heading p{color:#77717e}
+.notice{background:#fff4e5;color:#895719;border:1px solid #f1dfc4;border-radius:12px;padding:16px;line-height:1.7;margin-bottom:22px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}
+.stat{background:white;border:1px solid #eee7f2;border-radius:14px;padding:22px}
+.stat small{color:#77717e;font-size:13px}
+.stat h2{font-size:27px;color:#9146c7;margin-top:12px}
+.panel{background:white;border:1px solid #eee7f2;border-radius:15px;padding:23px;margin-bottom:20px}
+.panel h2{font-size:19px;margin-bottom:13px}
+.panel p{font-size:14px;color:#77717e;line-height:1.7}
+.status{padding:18px;text-align:center;color:#77717e;line-height:1.7}
+button{border:0;border-radius:22px;padding:12px 20px;background:#9146c7;color:white;font-weight:bold;cursor:pointer;margin:8px 8px 0 0}
+.danger{background:#a83242}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#999;font-size:12px}
+@media(max-width:750px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.grid{grid-template-columns:repeat(2,1fr)}.container{margin:20px auto}}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">TEMPORARY ADMIN</div>
+<nav>
+<a href="index.html">Website</a>
+<a href="dashboard.html">Dashboard</a>
+</nav>
+</header>
+
+<main class="container">
+
+<div class="heading">
+<h1>Admin Dashboard</h1>
+<p>Platform overview and community moderation.</p>
+</div>
+
+<div id="accessStatus" class="notice">
+Checking administrator permissions...
+</div>
+
+<div id="adminContent" class="hidden">
+
+<div class="notice">
+<strong>Admin security:</strong>
+Only review information needed for moderation. Never share private user information or access it without a legitimate reason.
+</div>
+
+<div class="grid">
+<div class="stat">
+<small>Total Members</small>
+<h2 id="totalMembers">—</h2>
+</div>
+<div class="stat">
+<small>Public Profiles</small>
+<h2 id="publicProfiles">—</h2>
+</div>
+<div class="stat">
+<small>Public Meetups</small>
+<h2 id="totalMeetups">—</h2>
+</div>
+<div class="stat">
+<small>Pending Reports</small>
+<h2 id="pendingReports">—</h2>
+</div>
+</div>
+
+<section class="panel">
+<h2>Community Management</h2>
+<p>Use the moderation tools only after the corresponding secure Firestore permissions have been configured.</p>
+<button id="refreshBtn">Refresh Statistics</button>
+</section>
+
+<section class="panel">
+<h2>Reports & Safety</h2>
+<p id="reportInfo">Report moderation will be enabled after the secure moderation rules are configured.</p>
+</section>
+
+<section class="panel">
+<h2>Meetup Management</h2>
+<p>Review public meetups and respond to reports of unsafe or inappropriate events.</p>
+</section>
+
+<section class="panel">
+<h2>Member Management</h2>
+<p>Account suspension and deletion require a trusted server-side moderation process. They cannot safely be implemented by a public webpage alone.</p>
+</section>
+
+</div>
+
+<div id="denied" class="panel hidden">
+<h2>Access Restricted</h2>
+<p>This account does not have administrator permission. Contact the platform owner if you believe this is an error.</p>
+<button id="homeBtn">Back to Website</button>
+</div>
+
+</main>
+
+<footer>© 2026 TEMPORARY — Administration Area</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,getCountFromServer,query,where} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+authDomain:"temporary-4ae77.firebaseapp.com",
+projectId:"temporary-4ae77",
+storageBucket:"temporary-4ae77.firebasestorage.app",
+messagingSenderId:"282287759233",
+appId:"1:282287759233:web:69b33532d84b4dd5a99280",
+measurementId:"G-R1D9E20QHP"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const accessStatus=document.getElementById("accessStatus");
+const adminContent=document.getElementById("adminContent");
+const denied=document.getElementById("denied");
+
+let isAdmin=false;
+
+onAuthStateChanged(auth,async user=>{
+adminContent.classList.add("hidden");
+denied.classList.add("hidden");
+
+if(!user){
+accessStatus.textContent="Please login with an authorized administrator account.";
+return;
+}
+
+try{
+const token=await user.getIdTokenResult(true);
+isAdmin=token.claims.admin===true;
+
+if(!isAdmin){
+accessStatus.classList.add("hidden");
+denied.classList.remove("hidden");
+return;
+}
+
+accessStatus.textContent="Administrator access verified.";
+adminContent.classList.remove("hidden");
+await loadStats();
+
+}catch(error){
+console.error(error);
+accessStatus.textContent="Unable to verify administrator permissions.";
+}
+});
+
+async function count(collectionName,filterField=null,filterValue=null){
+let ref=collection(db,collectionName);
+
+if(filterField){
+ref=query(ref,where(filterField,"==",filterValue));
+}
+
+const result=await getCountFromServer(ref);
+return result.data().count;
+}
+
+async function loadStats(){
+if(!isAdmin)return;
+
+try{
+document.getElementById("totalMembers").textContent=
+await count("users");
+
+document.getElementById("publicProfiles").textContent=
+await count("publicProfiles","isPublic",true);
+
+document.getElementById("totalMeetups").textContent=
+await count("meetups","isPublic",true);
+
+document.getElementById("pendingReports").textContent=
+await count("reports","status","pending");
+
+}catch(error){
+console.error(error);
+accessStatus.textContent=
+"Admin access is verified, but statistics are unavailable. Secure Firestore read permissions may not be configured yet.";
+}
+}
+
+document.getElementById("refreshBtn").addEventListener("click",loadStats);
+
+document.getElementById("homeBtn").addEventListener("click",()=>{
+location.href="index.html";
+});
+</script>
+
+</body>
+</html>
