@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Profile — TEMPORARY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#faf8fc;color:#292332}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:900;color:#9146c7;text-decoration:none}
+nav{display:flex;gap:18px;font-size:13px}
+nav a{text-decoration:none;color:#51485a}
+.container{max-width:650px;margin:45px auto;padding:20px}
+.card{background:white;border:1px solid #eee7f2;border-radius:20px;padding:35px;text-align:center}
+.avatar{width:100px;height:100px;border-radius:50%;background:#f0e3fa;color:#9146c7;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;margin:0 auto 20px}
+h1{font-size:28px;margin-bottom:10px}
+.city{color:#9146c7;margin-bottom:20px;font-size:14px}
+.bio{color:#77717e;line-height:1.7;margin:20px 0;overflow-wrap:anywhere}
+.interests{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:20px 0}
+.interest{background:#f5edfa;color:#8040ad;padding:8px 13px;border-radius:20px;font-size:12px}
+button{border:0;padding:13px 20px;border-radius:25px;font-weight:bold;cursor:pointer;margin:7px}
+.primary{background:#9146c7;color:white}
+.secondary{background:#f0e7f5;color:#7739a8}
+.danger{background:#fff0f0;color:#bd3636}
+.status{margin:20px 0;color:#77717e;line-height:1.6}
+.actions{margin-top:25px}
+.hidden{display:none}
+footer{text-align:center;padding:30px;color:#999;font-size:12px}
+@media(max-width:600px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.container{margin:20px auto;padding:12px}.card{padding:25px 17px}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html" class="logo">TEMPORARY</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="discover.html">Discover</a>
+<a href="dashboard.html">Dashboard</a>
+</nav>
+</header>
+
+<main class="container">
+<div class="card">
+<div id="avatar" class="avatar">?</div>
+<h1 id="name">Loading Profile...</h1>
+<div id="city" class="city"></div>
+<p id="bio" class="bio"></p>
+<div id="interests" class="interests"></div>
+
+<div id="status" class="status">Please wait...</div>
+
+<div id="actions" class="actions hidden">
+<button id="connectBtn" class="primary">＋ Send Connection Request</button>
+<button id="reportBtn" class="secondary">Report</button>
+<button id="blockBtn" class="danger">Block</button>
+</div>
+</div>
+</main>
+
+<footer>© 2026 TEMPORARY. For adults aged 18 and above.</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+authDomain:"temporary-4ae77.firebaseapp.com",
+projectId:"temporary-4ae77",
+storageBucket:"temporary-4ae77.firebasestorage.app",
+messagingSenderId:"282287759233",
+appId:"1:282287759233:web:69b33532d84b4dd5a99280",
+measurementId:"G-R1D9E20QHP"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+
+const uid=new URLSearchParams(location.search).get("uid");
+const statusBox=document.getElementById("status");
+const actions=document.getElementById("actions");
+let currentUser=null;
+let profile=null;
+
+function message(text){
+statusBox.textContent=text;
+}
+
+async function loadProfile(){
+if(!uid){
+message("Profile link is missing.");
+return;
+}
+
+try{
+const ref=doc(db,"publicProfiles",uid);
+const snap=await getDoc(ref);
+
+if(!snap.exists() || snap.data().isPublic!==true){
+message("This profile is unavailable or private.");
+return;
+}
+
+profile=snap.data();
+
+document.getElementById("name").textContent=profile.displayName||"TEMPORARY Member";
+document.getElementById("avatar").textContent=(profile.displayName||"U").trim().charAt(0).toUpperCase()||"U";
+document.getElementById("city").textContent="📍 "+(profile.city||"Location not added");
+document.getElementById("bio").textContent=profile.bio||"No bio added yet.";
+
+const interestBox=document.getElementById("interests");
+interestBox.replaceChildren();
+
+if(Array.isArray(profile.interests)){
+profile.interests.forEach(item=>{
+if(typeof item==="string"){
+const tag=document.createElement("span");
+tag.className="interest";
+tag.textContent=item;
+interestBox.appendChild(tag);
+}
+});
+}
+
+message("Public member profile");
+actions.classList.remove("hidden");
+
+}catch(error){
+console.error(error);
+message("Unable to load this profile.");
+}
+}
+
+onAuthStateChanged(auth,user=>{
+currentUser=user;
+
+if(user && uid===user.uid){
+actions.classList.add("hidden");
+message("This is your own profile. Manage it from your Dashboard.");
+}else if(user && profile){
+actions.classList.remove("hidden");
+}
+});
+
+document.getElementById("connectBtn").addEventListener("click",async()=>{
+if(!currentUser){
+alert("Please login first.");
+location.href="auth.html";
+return;
+}
+if(!profile || !uid || currentUser.uid===uid)return;
+
+try{
+const existing=query(
+collection(db,"connectionRequests"),
+where("fromUid","==",currentUser.uid),
+where("toUid","==",uid),
+limit(1)
+);
+const found=await getDocs(existing);
+
+if(!found.empty){
+alert("You have already sent a request.");
+return;
+}
+
+await addDoc(collection(db,"connectionRequests"),{
+fromUid:currentUser.uid,
+toUid:uid,
+status:"pending",
+createdAt:serverTimestamp()
+});
+
+alert("Connection request sent!");
+}catch(error){
+console.error(error);
+alert("Could not send request. Please try again.");
+}
+});
+
+document.getElementById("reportBtn").addEventListener("click",async()=>{
+if(!currentUser){
+alert("Please login first.");
+location.href="auth.html";
+return;
+}
+const reason=prompt("Please describe why you are reporting this profile:");
+if(!reason || !reason.trim())return;
+
+try{
+await addDoc(collection(db,"reports"),{
+reporterUid:currentUser.uid,
+reportedUid:uid,
+reason:reason.trim(),
+status:"pending",
+createdAt:serverTimestamp()
+});
+alert("Report submitted.");
+}catch(error){
+console.error(error);
+alert("Report could not be submitted.");
+}
+});
+
+document.getElementById("blockBtn").addEventListener("click",async()=>{
+if(!currentUser){
+alert("Please login first.");
+location.href="auth.html";
+return;
+}
+if(!confirm("Are you sure you want to block this member?"))return;
+
+try{
+await addDoc(collection(db,"blocks"),{
+blockerUid:currentUser.uid,
+blockedUid:uid,
+createdAt:serverTimestamp()
+});
+alert("Member blocked.");
+actions.classList.add("hidden");
+}catch(error){
+console.error(error);
+alert("Block could not be saved.");
+}
+});
+
+loadProfile();
+</script>
+</body>
+</html>
