@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings & Safety — TEMPORARY</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#faf8fc;color:#292332}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:900;color:#9146c7;text-decoration:none}
+nav{display:flex;gap:18px;font-size:13px}
+nav a{text-decoration:none;color:#51485a}
+.container{max-width:850px;margin:40px auto;padding:15px}
+h1{font-size:32px;margin-bottom:10px}
+.subtitle{color:#77717e;margin-bottom:30px;line-height:1.6}
+.section{background:white;border:1px solid #eee7f2;border-radius:15px;padding:24px;margin-bottom:18px}
+.section h2{font-size:19px;margin-bottom:15px;color:#7135a4}
+.section p{font-size:14px;color:#6f6877;line-height:1.8;margin-bottom:10px}
+.section ul{padding-left:22px;color:#6f6877;font-size:14px;line-height:1.9}
+.info{background:#f7f0fb;padding:15px;border-radius:10px;color:#704092;font-size:13px;line-height:1.7;margin-top:12px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+button{border:0;padding:13px 20px;border-radius:25px;background:#9146c7;color:white;font-weight:bold;cursor:pointer}
+.danger{background:#fff0f0;color:#bd3636}
+footer{text-align:center;padding:30px;color:#999;font-size:12px}
+@media(max-width:600px){header{padding:15px 5%}nav{gap:10px;font-size:11px}.section{padding:19px}.container{margin:25px auto}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html" class="logo">TEMPORARY</a>
+<nav>
+<a href="dashboard.html">Dashboard</a>
+<a href="discover.html">Discover</a>
+<a href="meetups.html">Meetups</a>
+</nav>
+</header>
+
+<main class="container">
+<h1>Settings & Safety</h1>
+<p class="subtitle">Manage your account, understand your privacy and stay safe while connecting.</p>
+
+<section class="section">
+<h2>👤 Account Information</h2>
+<p id="accountStatus">Checking your login status...</p>
+<p id="accountEmail"></p>
+<div class="actions">
+<button id="dashboardBtn">Open Dashboard</button>
+<button id="logoutBtn" class="danger">Logout</button>
+</div>
+</section>
+
+<section class="section">
+<h2>🔒 Privacy & Profile</h2>
+<p>Your profile visibility is controlled through your Dashboard.</p>
+<ul>
+<li>Only choose to make your profile public if you are comfortable sharing its contents.</li>
+<li>Do not add your home address, phone number, financial details or other private information to your public bio.</li>
+<li>Your email address and date of birth should not appear on your public profile.</li>
+<li>You can switch off public profile visibility from your Dashboard.</li>
+</ul>
+<div class="info">
+Remember: A public profile can be viewed by other visitors. Only share information you are comfortable making public.
+</div>
+</section>
+
+<section class="section">
+<h2>🛡️ Community Guidelines</h2>
+<ul>
+<li>Be respectful and kind to other members.</li>
+<li>Use truthful information when creating your profile.</li>
+<li>Harassment, threats, hate speech and abusive behaviour are not allowed.</li>
+<li>Do not impersonate another person.</li>
+<li>Do not post illegal advertisements, scams or misleading offers.</li>
+<li>Do not use TEMPORARY to solicit paid sexual services or escort services.</li>
+<li>Respect other people's boundaries and consent.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>🚨 Personal Safety</h2>
+<ul>
+<li>Never share passwords, OTPs or banking details.</li>
+<li>Be careful when sharing personal contact information.</li>
+<li>For a first meetup, choose a busy public place.</li>
+<li>Tell a trusted person where you are going.</li>
+<li>Arrange your own transport.</li>
+<li>Leave immediately if you feel unsafe.</li>
+<li>Report suspicious or abusive behaviour.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>📢 Report & Block</h2>
+<p>If someone behaves inappropriately, you can use the Report and Block options on their profile.</p>
+<p>Reports should include a clear reason. Do not make false or malicious reports.</p>
+<div class="info">
+Reporting and blocking features are subject to the platform's moderation system. A submitted report does not guarantee immediate action.
+</div>
+</section>
+
+<section class="section">
+<h2>🔞 Age Requirement</h2>
+<p>TEMPORARY is intended exclusively for adults aged 18 and above.</p>
+<p>At present, the registration process uses a date-of-birth declaration. This is not independent identity or age verification.</p>
+</section>
+
+<section class="section">
+<h2>📩 Support</h2>
+<p>For account or safety concerns, use the available report options. A dedicated support contact will be added before public launch.</p>
+</section>
+
+</main>
+
+<footer>© 2026 TEMPORARY. Meet. Connect. Belong.</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+authDomain:"temporary-4ae77.firebaseapp.com",
+projectId:"temporary-4ae77",
+storageBucket:"temporary-4ae77.firebasestorage.app",
+messagingSenderId:"282287759233",
+appId:"1:282287759233:web:69b33532d84b4dd5a99280",
+measurementId:"G-R1D9E20QHP"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+const accountStatus=document.getElementById("accountStatus");
+const accountEmail=document.getElementById("accountEmail");
+
+onAuthStateChanged(auth,user=>{
+if(user){
+accountStatus.textContent="You are logged in.";
+accountEmail.textContent="Email: "+(user.email||"Not available");
+}else{
+accountStatus.textContent="You are currently browsing as a guest.";
+accountEmail.textContent="";
+}
+});
+
+document.getElementById("dashboardBtn").addEventListener("click",()=>{
+location.href="dashboard.html";
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+if(!auth.currentUser){
+alert("You are not logged in.");
+return;
+}
+
+if(!confirm("Are you sure you want to logout?"))return;
+
+try{
+await signOut(auth);
+location.href="index.html";
+}catch(error){
+alert("Logout failed. Please try again.");
+}
+});
+</script>
+
+</body>
+</html>
