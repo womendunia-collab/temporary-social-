@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEMPORARY - My Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7fb;color:#291c2b;font-family:Arial,sans-serif}
+header{background:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e5ec}
+.brand{font-size:23px;font-weight:900;color:#c52c78}
+button{border:0;border-radius:10px;padding:12px 18px;background:#c52c78;color:white;font-weight:bold;cursor:pointer}
+main{max-width:750px;margin:35px auto;padding:0 16px}
+.welcome{background:linear-gradient(120deg,#35172f,#a83b79);color:white;padding:28px;border-radius:20px}
+.welcome p{color:#f8eaf2}
+.panel{background:white;margin-top:20px;padding:24px;border-radius:18px;border:1px solid #f0e5ec}
+.info{padding:14px 0;border-bottom:1px solid #f0e5ec}
+.info:last-child{border:0}
+.label{font-size:12px;color:#817482}
+.value{font-size:16px;font-weight:bold;margin-top:5px;overflow-wrap:anywhere}
+#status{color:#c52c78;text-align:center;padding:15px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">✦ TEMPORARY</div>
+  <button id="logoutBtn" style="display:none">Logout</button>
+</header>
+
+<main>
+  <section class="welcome">
+    <h1>My Dashboard</h1>
+    <p>Welcome to your TEMPORARY community!</p>
+  </section>
+
+  <div id="status">Loading your profile...</div>
+
+  <section class="panel" id="profile" style="display:none">
+    <h2>My Profile</h2>
+
+    <div class="info">
+      <div class="label">Display Name</div>
+      <div class="value" id="name"></div>
+    </div>
+
+    <div class="info">
+      <div class="label">Email Address</div>
+      <div class="value" id="email"></div>
+    </div>
+
+    <div class="info">
+      <div class="label">City</div>
+      <div class="value" id="city"></div>
+    </div>
+
+    <div class="info">
+      <div class="label">Account Status</div>
+      <div class="value">Registered Member</div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+  authDomain: "temporary-4ae77.firebaseapp.com",
+  projectId: "temporary-4ae77",
+  storageBucket: "temporary-4ae77.firebasestorage.app",
+  messagingSenderId: "282287759233",
+  appId: "1:282287759233:web:69b33532d84b4dd5a99280",
+  measurementId: "G-R1D9E20QHP"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const status = document.getElementById("status");
+const profile = document.getElementById("profile");
+const logoutBtn = document.getElementById("logoutBtn");
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.replace("auth.html");
+    return;
+  }
+
+  logoutBtn.style.display = "block";
+  status.textContent = "Loading your profile...";
+
+  try {
+    const snapshot = await getDoc(doc(db, "users", user.uid));
+
+    const data = snapshot.exists() ? snapshot.data() : {};
+
+    document.getElementById("name").textContent =
+      data.displayName || user.displayName || "Member";
+
+    document.getElementById("email").textContent =
+      user.email || "Not available";
+
+    document.getElementById("city").textContent =
+      data.city || "Not added yet";
+
+    profile.style.display = "block";
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = "Could not load profile. Please try again.";
+    console.error(error);
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    location.replace("auth.html");
+  } catch (error) {
+    status.textContent = "Logout failed. Please try again.";
+  }
+});
+</script>
+</body>
+</html>
