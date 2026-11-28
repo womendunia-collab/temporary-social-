@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Discover People — TEMPORARY</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8fc;
+    color: #292332;
+}
+
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee8f2;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #9146c7;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    font-size: 14px;
+}
+
+nav a {
+    color: #51485a;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: #9146c7;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 45px 20px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.heading h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.heading h1 span {
+    color: #9146c7;
+}
+
+.heading p {
+    color: #77717e;
+    line-height: 1.6;
+}
+
+.search-box {
+    background: white;
+    border: 1px solid #eee7f2;
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e5dce9;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: #9146c7;
+}
+
+.status {
+    color: #77717e;
+    text-align: center;
+    padding: 30px 10px;
+    line-height: 1.7;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.profile-card {
+    background: white;
+    border: 1px solid #eee7f2;
+    border-radius: 16px;
+    padding: 24px;
+    transition: 0.2s;
+}
+
+.profile-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(70,30,90,0.07);
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #f0e3fa;
+    color: #9146c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 17px;
+}
+
+.profile-card h3 {
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.city {
+    color: #9146c7;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.bio {
+    color: #77717e;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+
+.interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 17px 0;
+}
+
+.interest {
+    background: #f6effa;
+    color: #8040ad;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.view-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    border-radius: 25px;
+    background: #9146c7;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.view-btn:hover {
+    background: #7935ad;
+}
+
+.empty {
+    text-align: center;
+    padding: 50px 15px;
+    color: #77717e;
+    background: white;
+    border-radius: 15px;
+    grid-column: 1 / -1;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8b8490;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    header {
+        padding: 16px 5%;
+    }
+
+    nav {
+        gap: 12px;
+        font-size: 12px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-box {
+        grid-template-columns: 1fr;
+    }
+
+    .heading h1 {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">TEMPORARY</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="meetups.html">Meetups</a>
+        <a href="auth.html">Login</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h1>Discover <span>People</span></h1>
+        <p>
+            Find new people, explore shared interests
+            and make genuine connections.
+        </p>
+    </div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="nameSearch"
+            placeholder="Search by name..."
+        >
+
+        <input
+            type="text"
+            id="citySearch"
+            placeholder="Search by city..."
+        >
+    </div>
+
+    <div id="status" class="status">
+        Loading members...
+    </div>
+
+    <div id="profiles" class="grid"></div>
+
+</main>
+
+<footer>
+    © 2026 TEMPORARY. All rights reserved.
+    <br><br>
+    For adults aged 18 and above.
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    limit
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBydFPC53y0fIqNv1aBNafOtvnvqc12yvA",
+    authDomain: "temporary-4ae77.firebaseapp.com",
+    projectId: "temporary-4ae77",
+    storageBucket: "temporary-4ae77.firebasestorage.app",
+    messagingSenderId: "282287759233",
+    appId: "1:282287759233:web:69b33532d84b4dd5a99280",
+    measurementId: "G-R1D9E20QHP"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const profilesContainer =
+    document.getElementById("profiles");
+
+const statusBox =
+    document.getElementById("status");
+
+const nameSearch =
+    document.getElementById("nameSearch");
+
+const citySearch =
+    document.getElementById("citySearch");
+
+let allProfiles = [];
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function renderProfiles() {
+
+    const name = nameSearch.value.trim().toLowerCase();
+    const city = citySearch.value.trim().toLowerCase();
+
+    const filtered = allProfiles.filter(person => {
+
+        const personName =
+            String(person.displayName || "").toLowerCase();
+
+        const personCity =
+            String(person.city || "").toLowerCase();
+
+        return personName.includes(name) &&
+               personCity.includes(city);
+    });
+
+    profilesContainer.replaceChildren();
+
+    if (filtered.length === 0) {
+        statusBox.textContent =
+            allProfiles.length === 0
+            ? "No public members yet. Be the first to create a public profile!"
+            : "No members found. Try another name or city.";
+
+        statusBox.style.display = "block";
+        return;
+    }
+
+    statusBox.style.display = "none";
+
+    filtered.forEach(person => {
+
+        const card = createElement("article", "profile-card");
+
+        const initial =
+            String(person.displayName || "U")
+            .trim()
+            .charAt(0)
+            .toUpperCase() || "U";
+
+        const avatar = createElement("div", "avatar", initial);
+
+        const name = createElement(
+            "h3",
+            "",
+            person.displayName || "TEMPORARY Member"
+        );
+
+        const city = createElement(
+            "div",
+            "city",
+            "📍 " + (person.city || "Location not added")
+        );
+
+        const bio = createElement(
+            "p",
+            "bio",
+            person.bio || "This member hasn't added a bio yet."
+        );
+
+        const interests = createElement("div", "interests");
+
+        if (Array.isArray(person.interests)) {
+            person.interests.slice(0, 8).forEach(item => {
+                if (typeof item === "string") {
+                    interests.appendChild(
+                        createElement("span", "interest", item)
+                    );
+                }
+            });
+        }
+
+        const viewButton = createElement(
+            "a",
+            "view-btn",
+            "View Profile →"
+        );
+
+        viewButton.href =
+            "profile.html?uid=" + encodeURIComponent(person.uid);
+
+        card.append(
+            avatar,
+            name,
+            city,
+            bio,
+            interests,
+            viewButton
+        );
+
+        profilesContainer.appendChild(card);
+    });
+}
+
+async function loadProfiles() {
+
+    statusBox.textContent = "Loading members...";
+    statusBox.style.display = "block";
+
+    try {
+
+        const profilesQuery = query(
+            collection(db, "publicProfiles"),
+            where("isPublic", "==", true),
+            limit(50)
+        );
+
+        const snapshot = await getDocs(profilesQuery);
+
+        allProfiles = snapshot.docs.map(doc => ({
+            ...doc.data(),
+            uid: doc.id
+        }));
+
+        renderProfiles();
+
+    } catch (error) {
+
+        console.error("Discover error:", error);
+
+        statusBox.textContent =
+            "Unable to load members. Please refresh the page and try again.";
+
+    }
+}
+
+nameSearch.addEventListener("input", renderProfiles);
+citySearch.addEventListener("input", renderProfiles);
+
+loadProfiles();
+
+</script>
+
+</body>
+</html>
